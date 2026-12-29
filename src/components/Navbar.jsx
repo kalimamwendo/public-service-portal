@@ -17,7 +17,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { isAuthenticated, isAdmin, user } = useAuth();
+  const { isAuthenticated, isAdmin, isOrg, user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -43,7 +43,11 @@ export default function Navbar() {
     { to: '/contact', label: 'Contact', icon: Mail },
   ];
 
-  const portalPath = isAdmin ? '/admin/dashboard' : '/dashboard';
+  const portalPath = isAdmin
+    ? '/admin/dashboard'
+    : isOrg
+    ? '/org/dashboard'
+    : '/dashboard';
 
   return (
     <header className="navbar">
@@ -90,7 +94,13 @@ export default function Navbar() {
               onClick={() => navigate(portalPath)}
             >
               <LayoutDashboard size={16} strokeWidth={2.2} aria-hidden="true" />
-              <span>{isAdmin ? 'Admin Portal' : user?.name?.split(' ')[0] || 'Dashboard'}</span>
+              <span>
+                {isAdmin
+                  ? 'Admin Portal'
+                  : isOrg
+                  ? 'Org Portal'
+                  : user?.name?.split(' ')[0] || 'Dashboard'}
+              </span>
             </button>
           ) : (
             <>
@@ -154,7 +164,13 @@ export default function Navbar() {
                   onClick={() => setMenuOpen(false)}
                 >
                   <LayoutDashboard size={16} aria-hidden="true" />
-                  <span>{isAdmin ? 'Open Admin Portal' : 'Open Dashboard'}</span>
+                  <span>
+                    {isAdmin
+                      ? 'Open Admin Portal'
+                      : isOrg
+                      ? 'Open Org Portal'
+                      : 'Open Dashboard'}
+                  </span>
                 </Link>
               ) : (
                 <>

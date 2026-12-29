@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Eye, EyeOff, LogIn, ShieldCheck, User, Info } from 'lucide-react';
+import { Eye, EyeOff, LogIn, ShieldCheck, User, Building2, Info } from 'lucide-react';
 import Logo from '../../components/Logo.jsx';
 import InputField from '../../components/forms/InputField.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -43,6 +43,8 @@ export default function Login() {
     }
     if (res.user.role === 'admin') {
       navigate('/admin/dashboard', { replace: true });
+    } else if (res.user.role === 'organisation') {
+      navigate('/org/dashboard', { replace: true });
     } else {
       navigate(redirectTo || '/dashboard', { replace: true });
     }
@@ -52,6 +54,8 @@ export default function Login() {
     loginAsDemo(role);
     if (role === 'admin') {
       navigate('/admin/dashboard', { replace: true });
+    } else if (role === 'organisation') {
+      navigate('/org/dashboard', { replace: true });
     } else {
       navigate(redirectTo || '/dashboard', { replace: true });
     }
@@ -135,22 +139,30 @@ export default function Login() {
         <span className="demo-access-label">
           Mock Prototype — Quick Demo Access
         </span>
-        <div className="demo-access-grid">
+        <div className="demo-access-grid demo-access-grid--3">
           <button
             type="button"
             className="btn btn-outline-green demo-access-btn"
             onClick={() => handleQuickDemo('citizen')}
           >
-            <User size={16} aria-hidden="true" />
-            <span>Demo Citizen</span>
+            <User size={15} aria-hidden="true" />
+            <span>Citizen</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline-green demo-access-btn"
+            onClick={() => handleQuickDemo('organisation')}
+          >
+            <Building2 size={15} aria-hidden="true" />
+            <span>Org (ACB)</span>
           </button>
           <button
             type="button"
             className="btn btn-outline-dark demo-access-btn"
             onClick={() => handleQuickDemo('admin')}
           >
-            <ShieldCheck size={16} aria-hidden="true" />
-            <span>Demo Admin</span>
+            <ShieldCheck size={15} aria-hidden="true" />
+            <span>Admin</span>
           </button>
         </div>
       </div>

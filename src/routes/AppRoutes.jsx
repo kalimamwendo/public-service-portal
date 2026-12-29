@@ -5,6 +5,7 @@ import PublicLayout from '../layouts/PublicLayout.jsx';
 import AuthLayout from '../layouts/AuthLayout.jsx';
 import UserLayout from '../layouts/UserLayout.jsx';
 import AdminLayout from '../layouts/AdminLayout.jsx';
+import OrgLayout from '../layouts/OrgLayout.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 
 import LandingPage from '../pages/public/LandingPage.jsx';
@@ -36,6 +37,15 @@ import Referrals from '../pages/admin/Referrals.jsx';
 import Analytics from '../pages/admin/Analytics.jsx';
 import Users from '../pages/admin/Users.jsx';
 import AdminSettings from '../pages/admin/AdminSettings.jsx';
+
+import OrgDashboard from '../pages/org/OrgDashboard.jsx';
+import OrgReports from '../pages/org/OrgReports.jsx';
+import OrgComplaintDetails from '../pages/org/OrgComplaintDetails.jsx';
+import OrgRespond from '../pages/org/OrgRespond.jsx';
+import OrgNotifications from '../pages/org/OrgNotifications.jsx';
+import OrgProfile from '../pages/org/OrgProfile.jsx';
+import OrgStaff from '../pages/org/OrgStaff.jsx';
+import OrgSettings from '../pages/org/OrgSettings.jsx';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -118,6 +128,56 @@ export default function AppRoutes() {
           <Route path="analytics" element={<Analytics />} />
           <Route path="users" element={<Users />} />
           <Route path="settings" element={<AdminSettings />} />
+        </Route>
+
+        {/* Organisation Portal */}
+        <Route
+          path="/org"
+          element={
+            <ProtectedRoute role="organisation">
+              <OrgLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="/org/dashboard" replace />} />
+          <Route path="dashboard" element={<OrgDashboard />} />
+          <Route path="reports" element={<OrgReports />} />
+          <Route
+            path="pending"
+            element={
+              <OrgReports
+                presetStatus="Under Review"
+                title="Pending Review"
+                subtitle="Reports awaiting initial review and officer assignment."
+              />
+            }
+          />
+          <Route
+            path="in-progress"
+            element={
+              <OrgReports
+                presetStatus="In Progress"
+                title="In Progress"
+                subtitle="Complaints currently under active review or follow-up."
+              />
+            }
+          />
+          <Route
+            path="resolved"
+            element={
+              <OrgReports
+                presetStatus="Resolved"
+                title="Resolved Reports"
+                subtitle="Completed demonstration complaints archived with closure updates."
+              />
+            }
+          />
+          <Route path="reports/:id" element={<OrgComplaintDetails />} />
+          <Route path="respond" element={<OrgRespond />} />
+          <Route path="notifications" element={<OrgNotifications />} />
+          <Route path="profile" element={<OrgProfile />} />
+          <Route path="staff" element={<OrgStaff />} />
+          <Route path="settings" element={<OrgSettings />} />
         </Route>
 
         {/* Fallback */}

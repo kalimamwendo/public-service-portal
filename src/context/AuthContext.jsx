@@ -1,6 +1,17 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { INITIAL_USERS } from '../data/mockReports.js';
 
+const DEMO_ORG_USER = {
+  id: 'staff-1',
+  name: 'John Chirwa',
+  email: 'org@demo.portal.mw',
+  phone: '+265 990 000 400',
+  role: 'organisation',
+  orgName: 'Anti-Corruption Bureau (ACB)',
+  status: 'Active',
+  joined: '2025-11-10',
+};
+
 const AUTH_STORAGE_KEY = 'mpscp_demo_auth_v1';
 
 const AuthContext = createContext(null);
@@ -37,7 +48,9 @@ export function AuthProvider({ children }) {
       return { ok: false, error: 'Please enter both your email address and password.' };
     }
 
-    const demoMatch = INITIAL_USERS.find((u) => u.email.toLowerCase() === normalized);
+    const demoMatch = [...INITIAL_USERS, DEMO_ORG_USER].find(
+      (u) => u.email.toLowerCase() === normalized
+    );
     if (demoMatch) {
       setUser({ ...demoMatch });
       return { ok: true, user: demoMatch };
@@ -45,7 +58,11 @@ export function AuthProvider({ children }) {
 
     // Flexible mock login for any valid email format during prototype testing
     const assignedRole =
-      roleHint === 'admin' || normalized.includes('admin') ? 'admin' : 'citizen';
+      roleHint === 'admin' || normalized.includes('admin')
+        ? 'admin'
+        : roleHint === 'organisation' || normalized.includes('org')
+        ? 'organisation'
+        : 'citizen';
     const nameFromEmail = normalized
       .split('@')[0]
       .replace(/[._-]+/g, ' ')
@@ -65,6 +82,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   const loginAsDemo = useCallback((role = 'citizen') => {
+    if (role === 'organisation') {
+      setUser({ ...DEMO_ORG_USER });
+      return DEMO_ORG_USER;
+    }
     const target =
       INITIAL_USERS.find((u) => u.role === role) || INITIAL_USERS[0];
     setUser({ ...target });
@@ -102,6 +123,7 @@ export function AuthProvider({ children }) {
         user,
         isAuthenticated: Boolean(user),
         isAdmin: user?.role === 'admin',
+        isOrg: user?.role === 'organisation',
         login,
         loginAsDemo,
         register,
