@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Plus, Edit3, Power, ExternalLink, Building2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Edit3, Power, ExternalLink, Building2, UserPlus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import Modal from '../../components/common/Modal.jsx';
@@ -72,14 +73,23 @@ export default function Institutions() {
         subtitle="Maintain the directory of destination institutions, mandates, and placeholder reporting channels."
         badge="Unverified Placeholders Marked"
         actions={
-          <button
-            type="button"
-            className="btn btn-primary btn-nav"
-            onClick={openAdd}
-          >
-            <Plus size={16} aria-hidden="true" />
-            <span>Add Institution</span>
-          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <Link
+              to="/admin/organisations"
+              className="btn btn-outline-green btn-nav"
+            >
+              <UserPlus size={16} aria-hidden="true" />
+              <span>Manage Org Accounts</span>
+            </Link>
+            <button
+              type="button"
+              className="btn btn-primary btn-nav"
+              onClick={openAdd}
+            >
+              <Plus size={16} aria-hidden="true" />
+              <span>Add Institution</span>
+            </button>
+          </div>
         }
       />
 

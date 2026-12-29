@@ -33,6 +33,7 @@ import Reports from '../pages/admin/Reports.jsx';
 import ClassificationReview from '../pages/admin/ClassificationReview.jsx';
 import Categories from '../pages/admin/Categories.jsx';
 import Institutions from '../pages/admin/Institutions.jsx';
+import OrganisationAccounts from '../pages/admin/OrganisationAccounts.jsx';
 import Referrals from '../pages/admin/Referrals.jsx';
 import Analytics from '../pages/admin/Analytics.jsx';
 import Users from '../pages/admin/Users.jsx';
@@ -124,6 +125,7 @@ export default function AppRoutes() {
           />
           <Route path="categories" element={<Categories />} />
           <Route path="institutions" element={<Institutions />} />
+          <Route path="organisations" element={<OrganisationAccounts />} />
           <Route path="referrals" element={<Referrals />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="users" element={<Users />} />

@@ -5,6 +5,7 @@ import {
   INITIAL_REPORTS,
   INITIAL_NOTIFICATIONS,
   INITIAL_USERS,
+  INITIAL_ORG_ACCOUNTS,
   simulateClassification,
 } from '../data/mockReports.js';
 
@@ -36,18 +37,28 @@ export function AppProvider({ children }) {
     persisted?.notifications || INITIAL_NOTIFICATIONS
   );
   const [users, setUsers] = useState(persisted?.users || INITIAL_USERS);
+  const [orgAccounts, setOrgAccounts] = useState(
+    persisted?.orgAccounts || INITIAL_ORG_ACCOUNTS
+  );
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
     try {
       localStorage.setItem(
         APP_STORAGE_KEY,
-        JSON.stringify({ reports, institutions, categories, notifications, users })
+        JSON.stringify({
+          reports,
+          institutions,
+          categories,
+          notifications,
+          users,
+          orgAccounts,
+        })
       );
     } catch {
       // ignore storage errors
     }
-  }, [reports, institutions, categories, notifications, users]);
+  }, [reports, institutions, categories, notifications, users, orgAccounts]);
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ id: Date.now(), message, type });
@@ -329,12 +340,78 @@ export function AppProvider({ children }) {
     );
   }, []);
 
+  const upsertOrgAccount = useCallback(
+    (account) => {
+      const inst = institutions.find((i) => i.id === account.institutionId);
+      const normalizedEmail = (account.email || '').trim().toLowerCase();
+
+      if (account.id) {
+        setOrgAccounts((prev) =>
+          prev.map((a) =>
+            a.id === account.id
+              ? {
+                  ...a,
+                  ...account,
+                  email: normalizedEmail,
+                  institutionName: inst?.name || a.institutionName,
+                  portalTitle:
+                    account.portalTitle?.trim() ||
+                    `${inst?.shortName || 'Partner'} - Organisation Portal`,
+                }
+              : a
+          )
+        );
+        showToast(`Organisation account "${account.fullName}" updated.`);
+      } else {
+        const created = {
+          id: `org-acc-${Date.now()}`,
+          fullName: account.fullName.trim(),
+          email: normalizedEmail,
+          phone: account.phone?.trim() || '',
+          institutionId: account.institutionId,
+          institutionName: inst?.name || 'Partner Institution',
+          portalTitle:
+            account.portalTitle?.trim() ||
+            `${inst?.shortName || 'Partner'} - Organisation Portal`,
+          orgRole: account.orgRole || 'Organisation Admin',
+          passwordHint: account.passwordHint || 'demo1234',
+          status: 'Active',
+          createdDate: new Date().toISOString().slice(0, 10),
+        };
+        setOrgAccounts((prev) => [created, ...prev]);
+        showToast(
+          `Organisation account created for ${created.institutionName} (${created.email}).`
+        );
+      }
+    },
+    [institutions, showToast]
+  );
+
+  const toggleOrgAccountStatus = useCallback((id) => {
+    setOrgAccounts((prev) =>
+      prev.map((a) =>
+        a.id === id
+          ? { ...a, status: a.status === 'Active' ? 'Inactive' : 'Active' }
+          : a
+      )
+    );
+  }, []);
+
+  const deleteOrgAccount = useCallback(
+    (id) => {
+      setOrgAccounts((prev) => prev.filter((a) => a.id !== id));
+      showToast('Organisation account removed from demo list.');
+    },
+    [showToast]
+  );
+
   const resetDemoData = useCallback(() => {
     setReports(INITIAL_REPORTS);
     setInstitutions(INITIAL_INSTITUTIONS);
     setCategories(INITIAL_CATEGORIES);
     setNotifications(INITIAL_NOTIFICATIONS);
     setUsers(INITIAL_USERS);
+    setOrgAccounts(INITIAL_ORG_ACCOUNTS);
     showToast('Demonstration data reset to defaults.');
   }, [showToast]);
 
@@ -348,6 +425,7 @@ export function AppProvider({ children }) {
         categories,
         notifications,
         users,
+        orgAccounts,
         unreadCount,
         toast,
         showToast,
@@ -363,6 +441,9 @@ export function AppProvider({ children }) {
         upsertInstitution,
         toggleInstitutionActive,
         toggleUserStatus,
+        upsertOrgAccount,
+        toggleOrgAccountStatus,
+        deleteOrgAccount,
         resetDemoData,
       }}
     >

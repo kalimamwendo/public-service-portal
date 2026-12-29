@@ -372,6 +372,35 @@ export const INITIAL_NOTIFICATIONS = [
   },
 ];
 
+export const INITIAL_ORG_ACCOUNTS = [
+  {
+    id: 'org-acc-1',
+    fullName: 'John Chirwa',
+    email: 'org@demo.portal.mw',
+    phone: '+265 990 000 400',
+    institutionId: 'inst-acb',
+    institutionName: 'Anti-Corruption Bureau (ACB)',
+    portalTitle: 'ACB - Organisation Portal',
+    orgRole: 'Organisation Admin',
+    passwordHint: 'demo1234',
+    status: 'Active',
+    createdDate: '2025-11-10',
+  },
+  {
+    id: 'org-acc-2',
+    fullName: 'Mercy Kalonga',
+    email: 'ombudsman@demo.portal.mw',
+    phone: '+265 888 000 510',
+    institutionId: 'inst-ombudsman',
+    institutionName: 'Office of the Ombudsman',
+    portalTitle: 'Ombudsman - Organisation Portal',
+    orgRole: 'Organisation Admin',
+    passwordHint: 'demo1234',
+    status: 'Active',
+    createdDate: '2026-02-14',
+  },
+];
+
 export const INITIAL_USERS = [
   {
     id: 'user-citizen-1',

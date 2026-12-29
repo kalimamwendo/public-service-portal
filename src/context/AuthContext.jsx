@@ -1,18 +1,31 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { INITIAL_USERS } from '../data/mockReports.js';
+import { INITIAL_USERS, INITIAL_ORG_ACCOUNTS } from '../data/mockReports.js';
+
+const AUTH_STORAGE_KEY = 'mpscp_demo_auth_v1';
+const APP_STORAGE_KEY = 'mpscp_demo_data_v1';
 
 const DEMO_ORG_USER = {
-  id: 'staff-1',
+  id: 'org-acc-1',
   name: 'John Chirwa',
   email: 'org@demo.portal.mw',
   phone: '+265 990 000 400',
   role: 'organisation',
   orgName: 'Anti-Corruption Bureau (ACB)',
+  portalTitle: 'ACB - Organisation Portal',
   status: 'Active',
   joined: '2025-11-10',
 };
 
-const AUTH_STORAGE_KEY = 'mpscp_demo_auth_v1';
+function getAllOrgAccounts() {
+  try {
+    const raw = localStorage.getItem(APP_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed?.orgAccounts)) return parsed.orgAccounts;
+  } catch {
+    // ignore storage errors
+  }
+  return INITIAL_ORG_ACCOUNTS;
+}
 
 const AuthContext = createContext(null);
 
@@ -46,6 +59,33 @@ export function AuthProvider({ children }) {
     const normalized = (email || '').trim().toLowerCase();
     if (!normalized || !password) {
       return { ok: false, error: 'Please enter both your email address and password.' };
+    }
+
+    // Check admin-created organisation accounts stored in demo state
+    const orgMatch = getAllOrgAccounts().find(
+      (a) => a.email.toLowerCase() === normalized
+    );
+    if (orgMatch) {
+      if (orgMatch.status === 'Inactive') {
+        return {
+          ok: false,
+          error:
+            'This organisation account is currently deactivated. Contact a portal administrator.',
+        };
+      }
+      const sessionUser = {
+        id: orgMatch.id,
+        name: orgMatch.fullName,
+        email: orgMatch.email,
+        phone: orgMatch.phone,
+        role: 'organisation',
+        orgName: orgMatch.institutionName,
+        portalTitle: orgMatch.portalTitle,
+        status: orgMatch.status,
+        joined: orgMatch.createdDate,
+      };
+      setUser(sessionUser);
+      return { ok: true, user: sessionUser };
     }
 
     const demoMatch = [...INITIAL_USERS, DEMO_ORG_USER].find(

@@ -221,7 +221,9 @@ export default function OrgShell({ children }) {
             <span className="org-topbar-sep" aria-hidden="true" />
             <div className="org-topbar-title-wrap">
               <span className="org-topbar-title">
-                {orgProfile?.portalTitle || 'ACB - Organisation Portal'}
+                {user?.portalTitle ||
+                  orgProfile?.portalTitle ||
+                  'ACB - Organisation Portal'}
               </span>
               {orgProfile?.verified && (
                 <BadgeCheck
