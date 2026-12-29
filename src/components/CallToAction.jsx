@@ -1,6 +1,24 @@
+import { useNavigate } from 'react-router-dom';
 import { Megaphone, ArrowRight } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
 
-export default function CallToAction({ onAction }) {
+export default function CallToAction() {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+
+  const handleReportClick = () => {
+    if (isAuthenticated) {
+      navigate('/dashboard/report');
+    } else {
+      navigate('/login', {
+        state: {
+          from: '/dashboard/report',
+          reason: 'Please sign in or register to submit a complaint.',
+        },
+      });
+    }
+  };
+
   return (
     <section
       id="get-started"
@@ -22,12 +40,7 @@ export default function CallToAction({ onAction }) {
           <button
             type="button"
             className="btn btn-primary btn-cta"
-            onClick={() =>
-              onAction?.(
-                'Report a Problem',
-                'The complaint submission form is planned for the next development phase. Today’s preview covers the public landing page only.'
-              )
-            }
+            onClick={handleReportClick}
           >
             <Megaphone size={20} strokeWidth={2.1} aria-hidden="true" />
             <span>Report a Problem</span>

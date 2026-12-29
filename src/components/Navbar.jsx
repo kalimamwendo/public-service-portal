@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Home,
   Info,
@@ -7,29 +8,17 @@ import {
   Mail,
   User,
   UserPlus,
+  LayoutDashboard,
   Menu,
   X,
 } from 'lucide-react';
 import Logo from './Logo.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
-const NAV_LINKS = [
-  { id: 'home', label: 'Home', icon: Home, href: '#home' },
-  { id: 'about', label: 'About', icon: Info, href: '#benefits' },
-  { id: 'faqs', label: 'FAQs', icon: HelpCircle, href: '#how-it-works' },
-  {
-    id: 'track',
-    label: 'Track Report',
-    icon: ArrowLeftRight,
-    actionTitle: 'Track Report',
-    actionMessage:
-      'Report tracking will be available once the referral lookup service is implemented in the next phase.',
-  },
-  { id: 'contact', label: 'Contact', icon: Mail, href: '#footer' },
-];
-
-export default function Navbar({ onAction }) {
+export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeId, setActiveId] = useState('home');
+  const { isAuthenticated, isAdmin, user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleResize = () => {
@@ -41,53 +30,52 @@ export default function Navbar({ onAction }) {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const handleNavClick = (event, item) => {
-    setMenuOpen(false);
-    if (item.href) {
-      setActiveId(item.id);
-      return;
-    }
-    event.preventDefault();
-    onAction?.(item.actionTitle, item.actionMessage);
-  };
+  const navItems = [
+    { to: '/', label: 'Home', icon: Home, end: true },
+    { to: '/about', label: 'About', icon: Info },
+    { to: '/faqs', label: 'FAQs', icon: HelpCircle },
+    {
+      to: isAuthenticated ? '/dashboard/track-referrals' : '/login',
+      state: isAuthenticated ? undefined : { from: '/dashboard/track-referrals' },
+      label: 'Track Report',
+      icon: ArrowLeftRight,
+    },
+    { to: '/contact', label: 'Contact', icon: Mail },
+  ];
+
+  const portalPath = isAdmin ? '/admin/dashboard' : '/dashboard';
 
   return (
     <header className="navbar">
       <div className="container navbar-inner">
-        <a
-          href="#home"
-          className="brand"
-          onClick={() => {
-            setActiveId('home');
-            setMenuOpen(false);
-          }}
-        >
+        <Link to="/" className="brand" onClick={() => setMenuOpen(false)}>
           <Logo size={42} />
           <span className="brand-text">
             Malawi Public Service
             <br />
             Complaint Portal
           </span>
-        </a>
+        </Link>
 
         <span className="navbar-divider" aria-hidden="true" />
 
         <nav className="nav-desktop" aria-label="Primary navigation">
           <ul className="nav-list">
-            {NAV_LINKS.map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = activeId === item.id;
               return (
-                <li key={item.id}>
-                  <a
-                    href={item.href || '#'}
-                    className={`nav-link${isActive ? ' nav-link--active' : ''}`}
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={(event) => handleNavClick(event, item)}
+                <li key={item.label}>
+                  <NavLink
+                    to={item.to}
+                    state={item.state}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      `nav-link${isActive && item.label !== 'Track Report' ? ' nav-link--active' : ''}`
+                    }
                   >
                     <Icon size={16} strokeWidth={2.2} aria-hidden="true" />
                     <span>{item.label}</span>
-                  </a>
+                  </NavLink>
                 </li>
               );
             })}
@@ -95,32 +83,27 @@ export default function Navbar({ onAction }) {
         </nav>
 
         <div className="nav-actions">
-          <button
-            type="button"
-            className="btn btn-outline-dark btn-nav"
-            onClick={() =>
-              onAction?.(
-                'Login',
-                'Citizen login is planned for a future phase and is not included in this landing page preview.'
-              )
-            }
-          >
-            <User size={16} strokeWidth={2.2} aria-hidden="true" />
-            <span>Login</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary btn-nav"
-            onClick={() =>
-              onAction?.(
-                'Sign Up',
-                'Account registration is planned for a future phase and is not included in this landing page preview.'
-              )
-            }
-          >
-            <UserPlus size={16} strokeWidth={2.2} aria-hidden="true" />
-            <span>Sign Up</span>
-          </button>
+          {isAuthenticated ? (
+            <button
+              type="button"
+              className="btn btn-primary btn-nav"
+              onClick={() => navigate(portalPath)}
+            >
+              <LayoutDashboard size={16} strokeWidth={2.2} aria-hidden="true" />
+              <span>{isAdmin ? 'Admin Portal' : user?.name?.split(' ')[0] || 'Dashboard'}</span>
+            </button>
+          ) : (
+            <>
+              <Link to="/login" className="btn btn-outline-dark btn-nav">
+                <User size={16} strokeWidth={2.2} aria-hidden="true" />
+                <span>Sign In</span>
+              </Link>
+              <Link to="/register" className="btn btn-primary btn-nav">
+                <UserPlus size={16} strokeWidth={2.2} aria-hidden="true" />
+                <span>Sign Up</span>
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -139,54 +122,60 @@ export default function Navbar({ onAction }) {
         <div id="mobile-nav-drawer" className="mobile-drawer">
           <div className="container mobile-drawer-inner">
             <ul className="mobile-nav-list">
-              {NAV_LINKS.map((item) => {
+              {navItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeId === item.id;
                 return (
-                  <li key={item.id}>
-                    <a
-                      href={item.href || '#'}
-                      className={`mobile-nav-link${
-                        isActive ? ' mobile-nav-link--active' : ''
-                      }`}
-                      onClick={(event) => handleNavClick(event, item)}
+                  <li key={item.label}>
+                    <NavLink
+                      to={item.to}
+                      state={item.state}
+                      end={item.end}
+                      className={({ isActive }) =>
+                        `mobile-nav-link${
+                          isActive && item.label !== 'Track Report'
+                            ? ' mobile-nav-link--active'
+                            : ''
+                        }`
+                      }
+                      onClick={() => setMenuOpen(false)}
                     >
                       <Icon size={18} strokeWidth={2.1} aria-hidden="true" />
                       <span>{item.label}</span>
-                    </a>
+                    </NavLink>
                   </li>
                 );
               })}
             </ul>
             <div className="mobile-nav-actions">
-              <button
-                type="button"
-                className="btn btn-outline-dark btn-block"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onAction?.(
-                    'Login',
-                    'Citizen login is planned for a future phase and is not included in this landing page preview.'
-                  );
-                }}
-              >
-                <User size={16} strokeWidth={2.2} aria-hidden="true" />
-                <span>Login</span>
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary btn-block"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onAction?.(
-                    'Sign Up',
-                    'Account registration is planned for a future phase and is not included in this landing page preview.'
-                  );
-                }}
-              >
-                <UserPlus size={16} strokeWidth={2.2} aria-hidden="true" />
-                <span>Sign Up</span>
-              </button>
+              {isAuthenticated ? (
+                <Link
+                  to={portalPath}
+                  className="btn btn-primary btn-block"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <LayoutDashboard size={16} aria-hidden="true" />
+                  <span>{isAdmin ? 'Open Admin Portal' : 'Open Dashboard'}</span>
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="btn btn-outline-dark btn-block"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <User size={16} strokeWidth={2.2} aria-hidden="true" />
+                    <span>Sign In</span>
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="btn btn-primary btn-block"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <UserPlus size={16} strokeWidth={2.2} aria-hidden="true" />
+                    <span>Sign Up</span>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

@@ -1,7 +1,38 @@
+import { useNavigate } from 'react-router-dom';
 import { Megaphone, ArrowRight, Search } from 'lucide-react';
 import heroBg from '../assets/malawi-hero.jpg';
+import { useAuth } from '../context/AuthContext.jsx';
 
-export default function Hero({ onAction }) {
+export default function Hero() {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+
+  const handleReportClick = () => {
+    if (isAuthenticated) {
+      navigate('/dashboard/report');
+    } else {
+      navigate('/login', {
+        state: {
+          from: '/dashboard/report',
+          reason: 'Please sign in or create an account to submit a report.',
+        },
+      });
+    }
+  };
+
+  const handleTrackClick = () => {
+    if (isAuthenticated) {
+      navigate('/dashboard/track-referrals');
+    } else {
+      navigate('/login', {
+        state: {
+          from: '/dashboard/track-referrals',
+          reason: 'Please sign in to view and track your referrals.',
+        },
+      });
+    }
+  };
+
   return (
     <section id="home" className="hero" aria-label="Portal introduction">
       <div
@@ -25,12 +56,7 @@ export default function Hero({ onAction }) {
             <button
               type="button"
               className="btn btn-primary btn-hero"
-              onClick={() =>
-                onAction?.(
-                  'Report a Problem',
-                  'The complaint submission form is planned for the next development phase. Today’s preview covers the public landing page only.'
-                )
-              }
+              onClick={handleReportClick}
             >
               <Megaphone size={20} strokeWidth={2.1} aria-hidden="true" />
               <span>Report a Problem</span>
@@ -40,12 +66,7 @@ export default function Hero({ onAction }) {
             <button
               type="button"
               className="btn btn-outline-green btn-hero"
-              onClick={() =>
-                onAction?.(
-                  'Track Your Report',
-                  'The report tracking page is planned for a future phase. Once available, you will be able to check referral information here.'
-                )
-              }
+              onClick={handleTrackClick}
             >
               <Search size={19} strokeWidth={2.3} aria-hidden="true" />
               <span>Track Your Report</span>
@@ -54,7 +75,6 @@ export default function Hero({ onAction }) {
         </div>
       </div>
 
-      {/* Right-edge dark green motto banner inspired by reference design */}
       <div className="hero-ribbon" aria-hidden="true">
         <span>
           A more accountable
@@ -63,21 +83,14 @@ export default function Hero({ onAction }) {
         </span>
       </div>
 
-      {/* Sweeping green-to-white curved separator */}
       <div className="hero-curve" aria-hidden="true">
         <svg
           viewBox="0 0 1440 58"
           preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <path
-            d="M0 44C360 22 920 14 1440 0V58H0V44Z"
-            fill="#087A3D"
-          />
-          <path
-            d="M0 50C380 28 960 20 1440 8V58H0V50Z"
-            fill="#F7FAF8"
-          />
+          <path d="M0 44C360 22 920 14 1440 0V58H0V44Z" fill="#087A3D" />
+          <path d="M0 50C380 28 960 20 1440 8V58H0V50Z" fill="#F7FAF8" />
         </svg>
       </div>
     </section>

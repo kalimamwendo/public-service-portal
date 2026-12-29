@@ -1,29 +1,15 @@
+import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
 
 const FOOTER_LINKS = [
-  { label: 'About', href: '#benefits' },
-  { label: 'FAQs', href: '#how-it-works' },
-  {
-    label: 'Privacy Policy',
-    actionTitle: 'Privacy Policy',
-    actionMessage:
-      'The official Privacy Policy document will be published before public launch.',
-  },
-  {
-    label: 'Terms of Use',
-    actionTitle: 'Terms of Use',
-    actionMessage:
-      'The official Terms of Use document will be published before public launch.',
-  },
-  {
-    label: 'Contact Us',
-    actionTitle: 'Contact Us',
-    actionMessage:
-      'Official contact channels will be added once confirmed for public launch.',
-  },
+  { label: 'About', to: '/about' },
+  { label: 'FAQs', to: '/faqs' },
+  { label: 'Privacy Policy', to: '/about#privacy' },
+  { label: 'Terms of Use', to: '/about#terms' },
+  { label: 'Contact Us', to: '/contact' },
 ];
 
-export default function Footer({ onAction }) {
+export default function Footer() {
   return (
     <footer id="footer" className="footer">
       <div className="container">
@@ -52,21 +38,9 @@ export default function Footer({ onAction }) {
                     |
                   </span>
                 )}
-                {link.href ? (
-                  <a href={link.href} className="footer-link">
-                    {link.label}
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    className="footer-link footer-link-btn"
-                    onClick={() =>
-                      onAction?.(link.actionTitle, link.actionMessage)
-                    }
-                  >
-                    {link.label}
-                  </button>
-                )}
+                <Link to={link.to} className="footer-link">
+                  {link.label}
+                </Link>
               </span>
             ))}
           </nav>
@@ -75,7 +49,8 @@ export default function Footer({ onAction }) {
         <div className="footer-bottom">
           <p className="footer-copy">
             &copy; 2026 Malawi Public Service Complaint Portal. All rights
-            reserved.
+            reserved. Prototype demonstration interface — no live government
+            integration connected.
           </p>
         </div>
       </div>
